@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/ipc.h>
@@ -15,7 +14,7 @@ int main(void)
 
     segmento_t *segmento;
 
-    /* Obtener el segmento creado por C */
+    // Obtener el segmento creado por C 
     shmid = shmget(SHM_B_KEY, sizeof(segmento_t), IPC_PERMISSIONS);
 
     if (shmid == -1) {
@@ -23,7 +22,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    /* Asociar memoria compartida */
+    // Asociar memoria compartida 
     segmento = (segmento_t *)shmat(shmid, NULL, 0);
 
     if (segmento == (void *)-1) {
@@ -31,14 +30,14 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    /* Generar diez números impares */
+    // Generar diez números impares 
     for (int i = 0; i < TAM; i++) {
         segmento->valores[i] = 2 * i + 1;
     }
 
     segmento->cantidad = TAM;
 
-    printf("=== PROGRAMA B ===\n");
+    printf("PROGRAMA B \n");
     printf("PID: %d\n", getpid());
     printf("Numeros impares escritos:\n");
 
@@ -48,13 +47,13 @@ int main(void)
 
     printf("\n");
 
-    /* Desasociar memoria */
+    // Desasociar memoria 
     if (shmdt(segmento) == -1) {
         perror("Error en shmdt");
         return EXIT_FAILURE;
     }
 
-    /* Localizar semaforos */
+    // Localizar semaforos 
     semid = semget(SEM_KEY, 2, IPC_PERMISSIONS);
 
     if (semid == -1) {
@@ -62,7 +61,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    /* Notificar que B termino */
+    // Notificar que B termino 
     struct sembuf operacion = {
         .sem_num = SEM_B,
         .sem_op = 1,

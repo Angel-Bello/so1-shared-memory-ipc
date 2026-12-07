@@ -1,14 +1,11 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <sys/sem.h>
 #include <unistd.h>
-
 #include "ipc.h"
 
 int main(void)
@@ -19,7 +16,7 @@ int main(void)
     segmento_t *segmento_a;
     segmento_t *segmento_b;
 
-    /* Crear u obtener los segmentos compartidos */
+    // Crear u obtener los segmentos compartidos
     shmid_a = shmget(
         SHM_A_KEY,
         sizeof(segmento_t),
@@ -37,7 +34,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    /* Asociar ambos segmentos */
+    // Asociar ambos segmentos
     segmento_a = (segmento_t *)shmat(shmid_a, NULL, 0);
     segmento_b = (segmento_t *)shmat(shmid_b, NULL, 0);
 
@@ -47,11 +44,11 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    /* Inicializar estructuras */
+    // Inicializar estructuras 
     memset(segmento_a, 0, sizeof(segmento_t));
     memset(segmento_b, 0, sizeof(segmento_t));
 
-    /* Crear conjunto de dos semaforos */
+    // Crear conjunto de dos semaforos
     semid = semget(
         SEM_KEY,
         2,
@@ -63,7 +60,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    /* Ambos semaforos comienzan en cero */
+    // Ambos semaforos comienzan en cero
     union semun argumento;
 
     argumento.val = 0;
@@ -74,17 +71,12 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    printf("=== PROGRAMA C ===\n");
+    printf("PROGRAMA C \n");
     printf("PID: %d\n", getpid());
 
     printf("Segmentos compartidos inicializados.\n");
     printf("Esperando a los productores A y B...\n");
 
-    /*
-     * Esperar ambas señales.
-     * Cada operacion resta uno a su semaforo.
-     * semop ejecuta ambas operaciones atomicamente.
-     */
     struct sembuf operaciones[2] = {
         {
             .sem_num = SEM_A,
@@ -111,14 +103,14 @@ int main(void)
 
     printf("\nAmbos productores terminaron.\n");
 
-    /* Verificar integridad de los datos */
+    // Verificar integridad de los datos 
     if (segmento_a->cantidad != TAM ||
         segmento_b->cantidad != TAM) {
         fprintf(stderr, "Error: datos incompletos.\n");
         return EXIT_FAILURE;
     }
 
-    printf("\n=== RESULTADOS ===\n");
+    printf("\nRESULTADOS \n");
 
     for (int i = 0; i < TAM; i++) {
         int suma =
@@ -133,15 +125,15 @@ int main(void)
         );
     }
 
-    /* Desasociar memoria */
+    // Desasociar memoria
     shmdt(segmento_a);
     shmdt(segmento_b);
 
-    /* Eliminar segmentos IPC */
+    // Eliminar segmentos IPC 
     shmctl(shmid_a, IPC_RMID, NULL);
     shmctl(shmid_b, IPC_RMID, NULL);
 
-    /* Eliminar conjunto de semaforos */
+    // Eliminar conjunto de semaforos 
     semctl(semid, 0, IPC_RMID);
 
     printf("\nRecursos IPC liberados.\n");

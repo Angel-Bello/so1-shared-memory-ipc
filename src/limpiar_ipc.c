@@ -1,11 +1,8 @@
-
 #include <stdio.h>
 #include <errno.h>
-
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <sys/sem.h>
-
 #include "ipc.h"
 
 int main(void)
@@ -13,7 +10,7 @@ int main(void)
     int shmid;
     int semid;
 
-    /* Buscar y eliminar SHM_A */
+    // Buscar y eliminar SHM_A 
     shmid = shmget(
         SHM_A_KEY,
         sizeof(segmento_t),
@@ -30,7 +27,7 @@ int main(void)
         perror("Error buscando SHM_A");
     }
 
-    /* Buscar y eliminar SHM_B */
+    // Buscar y eliminar SHM_B 
     shmid = shmget(
         SHM_B_KEY,
         sizeof(segmento_t),
@@ -47,7 +44,7 @@ int main(void)
         perror("Error buscando SHM_B");
     }
 
-    /* Buscar y eliminar semaforos */
+    // Buscar y eliminar semaforos
     semid = semget(SEM_KEY, 2, IPC_PERMISSIONS);
 
     if (semid != -1) {

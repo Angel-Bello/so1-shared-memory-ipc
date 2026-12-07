@@ -1,11 +1,9 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <sys/sem.h>
 #include <unistd.h>
-
 #include "ipc.h"
 
 int main(void)
@@ -15,7 +13,7 @@ int main(void)
 
     segmento_t *segmento;
 
-    /* Obtener el segmento creado por C */
+    // Obtener el segmento creado por C
     shmid = shmget(SHM_A_KEY, sizeof(segmento_t), IPC_PERMISSIONS);
 
     if (shmid == -1) {
@@ -23,7 +21,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    /* Asociar el segmento a nuestro espacio virtual */
+    // Asociar el segmento a nuestro espacio virtual
     segmento = (segmento_t *)shmat(shmid, NULL, 0);
 
     if (segmento == (void *)-1) {
@@ -31,14 +29,14 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    /* Generar diez números pares */
+    // Generar diez números pares 
     for (int i = 0; i < TAM; i++) {
         segmento->valores[i] = 2 * (i + 1);
     }
 
     segmento->cantidad = TAM;
 
-    printf("=== PROGRAMA A ===\n");
+    printf("PROGRAMA A \n");
     printf("PID: %d\n", getpid());
     printf("Numeros pares escritos:\n");
 
@@ -48,13 +46,13 @@ int main(void)
 
     printf("\n");
 
-    /* Desasociar memoria */
+    // Desasociar memoria 
     if (shmdt(segmento) == -1) {
         perror("Error en shmdt");
         return EXIT_FAILURE;
     }
 
-    /* Localizar el conjunto de semaforos */
+    // Localizar el conjunto de semaforos 
     semid = semget(SEM_KEY, 2, IPC_PERMISSIONS);
 
     if (semid == -1) {
@@ -62,7 +60,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    /* Notificar que A termino de escribir */
+    //Notificar que A termino de escribir 
     struct sembuf operacion = {
         .sem_num = SEM_A,
         .sem_op = 1,
