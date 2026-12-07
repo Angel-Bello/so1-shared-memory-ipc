@@ -1,0 +1,28 @@
+# Ejecutables
+bin/*
+!bin/.gitkeep
+
+# Archivos objeto
+*.o
+*.a
+*.so
+
+# Depuracion
+core
+core.*
+
+# Temporales
+*.tmp
+*.log
+*~
+
+# Archivos locales
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
